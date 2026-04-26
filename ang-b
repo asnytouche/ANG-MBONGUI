@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANGERICHE - Système Intégral</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --primary: #ffbd71; --pale: #ffe4c4; --glass: rgba(255, 255, 255, 0.1); --border: rgba(255, 189, 113, 0.3); }
+        body { margin: 0; font-family: 'Poppins', sans-serif; background: radial-gradient(circle at top, #2d1b0a, #0f0f0f); color: var(--pale); height: 100vh; overflow: hidden; }
+        
+        /* HEADER AVEC HORLOGE */
+        header { padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); }
+        .agency-info .name { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+        #clock { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: var(--primary); background: var(--glass); padding: 5px 12px; border-radius: 10px; border: 1px solid var(--primary); box-shadow: inset 0 0 8px rgba(255,189,113,0.3); }
+        
+        #logout-btn { background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 10px; font-weight: bold; display: none; }
+
+        /* MOTIVATION */
+        #motivation-bar { height: 50px; display: flex; align-items: center; justify-content: center; background: rgba(255,189,113,0.05); border-bottom: 1px solid var(--border); padding: 0 15px; text-align: center; }
+        #motivation-text { font-size: 0.85rem; color: #fff; font-style: italic; transition: opacity 0.8s; }
+
+        /* CONTENEUR PAGES */
+        .app-container { display: flex; width: 400vw; height: calc(100% - 160px); transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        section { width: 100vw; height: 100%; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        .glass-card { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 10px; color: white; box-sizing: border-box; font-family: inherit; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        label { font-size: 0.7rem; color: var(--primary); font-weight: bold; text-transform: uppercase; }
+        
+        button { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--primary), #e67e22); color: #000; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:active { transform: scale(0.98); }
+
+        /* ANALYTICS */
+        .analytics-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; background: rgba(0,0,0,0.4); margin-top: 10px; }
+        .analytics-table th, .analytics-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+        .analytics-table th { background: var(--primary); color: #000; }
+        .bar { height: 6px; background: #333; border-radius: 3px; margin-top: 4px; }
+        .fill { height: 100%; border-radius: 3px; }
+
+        #btn-reset { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; margin-top: 20px; font-size: 0.8rem; padding: 10px; }
+
+        /* NAVIGATION */
+        nav { position: fixed; bottom: 0; width: 100%; display: none; justify-content: space-around; background: #000; padding: 15px 0; border-top: 2px solid var(--primary); z-index: 1000; }
+        nav div { cursor: pointer; font-size: 10px; opacity: 0.5; color: var(--pale); text-align: center; }
+        nav div.active { opacity: 1; color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="agency-info">
+            <div class="name">ANGERICHE</div>
+            <button id="logout-btn" onclick="logout()">DÉCONNEXION</button>
+        </div>
+        <div id="clock">00:00:00</div>
+    </header>
+
+    <div id="motivation-bar">
+        <div id="motivation-text">Angeriche : Ensemble vers l'excellence...</div>
+    </div>
+
+    <div class="app-container" id="mainSlider">
+        
+        <section id="p_login">
+            <div class="glass-card" style="max-width: 400px; margin: 40px auto;">
+                <h2 style="text-align:center; color:var(--primary)">BIENVENUE</h2>
+                <input type="password" id="passInput" placeholder="Code application">
+                <button onclick="checkLogin()">OUVRIR LA SESSION</button>
+            </div>
+        </section>
+
+        <section id="p_emission">
+            <div class="glass-card">
+                <h2>ÉMISSION RAPPORT</h2>
+                <div class="grid">
+                    <div><label>Agent</label><input type="text" id="nom" placeholder="Nom"></div>
+                    <div><label>Matricule</label><input type="text" id="mat" placeholder="Mat"></div>
+                </div>
+                <div class="grid">
+                    <div><label>Rattachement</label><input type="text" id="rat" placeholder="Service"></div>
+                    <div><label>N° Transaction</label><input type="text" id="trans" placeholder="Référence"></div>
+                </div>
+                <div class="grid">
+                    <div><label>Reçu</label><input type="number" id="recu" oninput="calcul()"></div>
+                    <div><label>Vendu</label><input type="number" id="vendu" oninput="calcul()"></div>
+                </div>
+                <div class="grid">
+                    <div><label>Anomalies</label><input type="number" id="anom" oninput="calcul()"></div>
+                    <div style="text-align:center; background:rgba(255,189,113,0.1); border-radius:10px; padding:5px;">Reste:<br><b id="resteVal">0</b></div>
+                </div>
+                <div style="background:rgba(0,0,0,0.3); padding:10px; text-align:center; border-radius:10px; margin:10px 0;">Recette : <b id="moneyVal" style="color:#2ecc71">0 FCFA</b></div>
+                <label>Sujet Anomalie</label>
+                <select id="raison"><option value="Aucune">Aucune</option><option value="Broyé">Broyé</option><option value="Cassé">Cassé</option><option value="Périmé">Périmé</option></select>
+                <textarea id="note" placeholder="Note terrain..."></textarea>
+                <button onclick="saveRapport()">ENREGISTRER LE RAPPORT</button>
+            </div>
+        </section>
+
+        <section id="p_lecture">
+            <div class="glass-card">
+                <h2>LECTURE & VALIDATION</h2>
+                <input type="text" id="searchCode" placeholder="Code (ex: ANG1234)">
+                <button onclick="loadReport()">CHARGER</button>
+            </div>
+            <div id="readArea" style="display:none;" class="glass-card">
+                <div id="reportContent"></div>
+                <button onclick="downloadPDF()" style="background:#e74c3c; margin:10px 0;">TÉLÉCHARGER PDF</button>
+                <textarea id="valAvis" placeholder="Avis de validation..."></textarea>
+                <button onclick="validate()" style="background:#2ecc71">VALIDER LA VERSION</button>
+            </div>
+        </section>
+
+        <section id="p_direction">
+            <div id="dirAuth" class="glass-card">
+                <h3 style="text-align:center">ACCÈS DIRECTION</h3>
+                <input type="password" id="dirPassInput" placeholder="Sous-code Direction (9999)">
+                <button onclick="unlockDir()">DÉVERROUILLER COCKPIT</button>
+            </div>
+            <div id="dirCockpit" style="display:none;">
+                <div class="glass-card">
+                    <h2>ANALYSE ANALYTIQUE</h2>
+                    <textarea id="multiCodes" placeholder="Copier codes ici (ANG1, ANG2...)" style="height:60px"></textarea>
+                    <button onclick="runAnalytics()">ANALYSER LES EFFORTS</button>
+                </div>
+                <div id="analyticsResult" style="display:none;" class="glass-card">
+                    <table class="analytics-table" id="tableBody">
+                        <thead><tr><th>Agent</th><th>Efforts %</th><th>Faiblesses %</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="glass-card">
+                    <h3>ARCHIVES</h3>
+                    <div id="dirList" style="font-size:11px; max-height:150px; overflow-y:auto; border:1px solid var(--border); padding:5px; border-radius:5px;"></div>
+                    <button id="btn-reset" onclick="resetArchives()">VUIDER TOUTES LES ARCHIVES</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <nav id="navbar">
+        <div id="n1" onclick="goTo(1)">ÉMISSION</div>
+        <div id="n2" onclick="goTo(2)">LECTURE</div>
+        <div id="n3" onclick="goTo(3)">DIRECTION</div>
+    </nav>
+
+    <script>
+        // --- HORLOGE ---
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('fr-FR');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- MOTIVATION (1500+ combinaisons) ---
+        const D=["L'agent ANGERICHE", "Mr Asny Touche", "Verdie Mpan", "La vision d'ANGERICHE", "Maman prend soin", "Le succès d'Asny"];
+        const A=["propulse l'excellence", "conseille la rigueur", "motive la réussite", "valorise vos efforts", "accroit l'enthousiasme", "inspire l'unité"];
+        const F=["pour l'avenir.", "chaque jour.", "avec fierté.", "ensemble.", "vers le sommet.", "avec détermination."];
+        function setQuote() { 
+            const el = document.getElementById('motivation-text');
+            el.style.opacity = 0;
+            setTimeout(() => {
+                el.innerText = `${D[Math.floor(Math.random()*D.length)]} ${A[Math.floor(Math.random()*A.length)]} ${F[Math.floor(Math.random()*F.length)]}`;
+                el.style.opacity = 1;
+            }, 500);
+        }
+        setInterval(setQuote, 5000); setQuote();
+
+        // --- CORE ---
+        let currentPass = localStorage.getItem('app_pass') || "BOSS2026";
+        let db = JSON.parse(localStorage.getItem('angeriche_db')) || {};
+
+        function checkLogin() {
+            if(document.getElementById('passInput').value === currentPass) {
+                document.getElementById('navbar').style.display="flex";
+                document.getElementById('logout-btn').style.display="block";
+                goTo(1);
+            } else alert("Code Incorrect");
+        }
+
+        function logout() {
+            document.getElementById('navbar').style.display="none";
+            document.getElementById('logout-btn').style.display="none";
+            document.getElementById('passInput').value = "";
+            document.getElementById('dirPassInput').value = "";
+            document.getElementById('dirCockpit').style.display = "none";
+            document.getElementById('dirAuth').style.display = "block";
+            goTo(0);
+        }
+
+        function unlockDir() {
+            if(document.getElementById('dirPassInput').value === "9999") {
+                document.getElementById('dirAuth').style.display = "none";
+                document.getElementById('dirCockpit').style.display = "block";
+                updateDashboard();
+            } else alert("Sous-code direction erroné");
+        }
+
+        function goTo(idx) {
+            document.getElementById('mainSlider').style.transform = `translateX(-${idx * 100}vw)`;
+            document.querySelectorAll('nav div').forEach((el, i) => el.classList.toggle('active', (i+1)==idx));
+        }
+
+        function calcul() {
+            const r = parseInt(document.getElementById('recu').value)||0, v = parseInt(document.getElementById('vendu').value)||0, a = parseInt(document.getElementById('anom').value)||0;
+            document.getElementById('resteVal').innerText = r - v - a;
+            document.getElementById('moneyVal').innerText = (v * 1000).toLocaleString() + " FCFA";
+        }
+
+        function saveRapport() {
+            const id = "ANG" + Math.floor(Math.random()*9000+1000);
+            db[id] = { id:id, date:new Date().toLocaleString(), nom:document.getElementById('nom').value, mat:document.getElementById('mat').value, rat:document.getElementById('rat').value, trans:document.getElementById('trans').value, recu:parseInt(document.getElementById('recu').value)||0, vendu:parseInt(document.getElementById('vendu').value)||0, anom:parseInt(document.getElementById('anom').value)||0, raison:document.getElementById('raison').value, argent:(parseInt(document.getElementById('vendu').value)||0)*1000, reste:document.getElementById('resteVal').innerText, note:document.getElementById('note').value, validations:[] };
+            localStorage.setItem('angeriche_db', JSON.stringify(db));
+            alert("Rapport émis avec succès : " + id); goTo(2); document.getElementById('searchCode').value = id;
+        }
+
+        function loadReport() {
+            const code = document.getElementById('searchCode').value.trim();
+            const d = db[code.split('-V')[0]];
+            if(d) {
+                document.getElementById('readArea').style.display = "block";
+                document.getElementById('reportContent').innerHTML = `<b>${d.id}</b> | ${d.date}<hr>Agent: ${d.nom} (${d.mat})<br>Service: ${d.rat}<br>Recette: ${d.argent.toLocaleString()} FCFA<br>Anomalie: ${d.anom} (${d.raison})<br>Note: ${d.note}<br>Validations: ${d.validations.length}`;
+            } else alert("Rapport inexistant");
+        }
+
+        function validate() {
+            const code = document.getElementById('searchCode').value.trim();
+            const root = code.split('-V')[0];
+            let vCode = !code.includes('-V') ? root+"-V1" : root+"-V"+(parseInt(code.split('-V')[1])+1);
+            db[root].validations.push({ code:vCode, avis:document.getElementById('valAvis').value, date_v:new Date().toLocaleString() });
+            localStorage.setItem('angeriche_db', JSON.stringify(db));
+            alert("Rapport validé : " + vCode); loadReport();
+        }
+
+        function resetArchives() {
+            if(confirm("Confirmer la suppression totale des archives d'ANGERICHE ?")) {
+                db = {}; localStorage.removeItem('angeriche_db');
+                updateDashboard(); document.getElementById('analyticsResult').style.display = "none";
+                alert("Base vidée.");
+            }
+        }
+
+        function runAnalytics() {
+            const codes = document.getElementById('multiCodes').value.split(/[, \n]+/).filter(c => c !== "");
+            const tbody = document.querySelector('#tableBody tbody'); tbody.innerHTML = "";
+            codes.forEach(c => {
+                const d = db[c.split('-V')[0]];
+                if(d) {
+                    const eff = (d.vendu / d.recu * 100).toFixed(1);
+                    const fai = (d.anom / d.recu * 100).toFixed(1);
+                    tbody.innerHTML += `<tr><td>${d.nom}</td><td>${eff}%<div class="bar"><div class="fill" style="width:${eff}%; background:var(--primary);"></div></div></td><td style="color:#ff7675">${fai}%<div class="bar"><div class="fill" style="width:${fai}%; background:#ff7675;"></div></div></td></tr>`;
+                }
+            });
+            document.getElementById('analyticsResult').style.display = "block";
+        }
+
+        function updateDashboard() {
+            let h = ""; for(let k in db) h += `<div style="border-bottom:1px solid var(--border); padding:4px;">${k} | ${db[k].nom} | ${db[k].argent} FCFA</div>`;
+            document.getElementById('dirList').innerHTML = h || "Aucune archive.";
+        }
+
+        function downloadPDF() {
+            const d = db[document.getElementById('searchCode').value.split('-V')[0]];
+            const html = `<div style="color:black; padding:30px; font-family:serif;"><h1>ANGERICHE - RAPPORT</h1><p>Date: ${d.date}</p><hr>Agent: ${d.nom}<br>Recette: ${d.argent} FCFA<br>Anomalie: ${d.anom} (${d.raison})<br>Note: ${d.note}</div>`;
+            html2pdf().from(html).set({ margin:15, filename:`ANGERICHE_REPORT.pdf` }).save();
+        }
+    </script>
+</body>
+</html>
